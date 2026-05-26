@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="선생님들의 바쁜 일과를 스마트하게 관리할 수 있는 교육자 전용 To-Do List 플래너입니다. 학급별 분류, 집중 타이머, 학생 관찰일지, 업무 템플릿을 한 번에 활용해보세요.">
+  <title>EduTasker - 선생님을 위한 스마트 업무 플래너</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  
+  <!-- Mobile Header Bar -->
+  <div class="mobile-header-bar" id="mobile-header">
+    <button class="mobile-toggle-btn" id="sidebar-toggle" aria-label="메뉴 열기">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="6" x2="20" y2="6"></line>
+        <line x1="4" y1="18" x2="20" y2="18"></line>
+      </svg>
+    </button>
+    <div class="logo-text">EduTasker</div>
+    <button class="mobile-toggle-btn" id="widgets-toggle" aria-label="위젯 열기">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="9"></rect>
+        <rect x="14" y="3" width="7" height="5"></rect>
+        <rect x="14" y="12" width="7" height="9"></rect>
+        <rect x="3" y="16" width="7" height="5"></rect>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sidebar Backdrop for Mobile -->
+  <div class="sidebar-backdrop" id="backdrop"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar-panel">
+      
+      <!-- Brand Logo -->
+      <div class="logo-container">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+            <path d="M12 6v6l4 2"></path>
+          </svg>
+        </div>
+        <span class="logo-text">EduTasker</span>
+      </div>
+
+      <!-- User Profile Card -->
+      <div class="user-profile">
+        <div class="user-avatar" id="profile-avatar">교</div>
+        <div class="user-info">
+          <span class="user-name" id="profile-name">선생님</span>
+          <span class="user-role">행복한 교실 설계자</span>
+        </div>
+        <button class="theme-toggle-btn" id="theme-toggle" title="테마 변경">
+          <!-- Light Mode Icon (Sun) -->
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Dark Mode Icon (Moon) -->
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation: Category Filter -->
+      <nav class="nav-group">
+        <div class="nav-group-title">업무 분류</div>
+        <ul class="nav-list" id="category-filter-list">
+          <li class="nav-item active" data-filter-type="category" data-filter-val="all">
+            <div class="nav-item-left">
+              <span class="nav-item-icon">📋</span>
+              <span>전체 업무</span>
+            </div>
+            <span class="nav-item-count" id="count-all">0</span>
+          </li>
+          <li class="nav-item" data-filter-type="category" data-filter-val="grading">
+            <div class="nav-item-left">
+              <span class="nav-item-icon">🔴</span>
+              <span>채점 & 평가</span>
+            </div>
+            <span class="nav-item-count" id="count-grading">0</span>
+          </li>
+          <li class="nav-item" data-filter-type="category" data-filter-val="prep">
+            <div class="nav-item-left">
+              <span class="nav-item-icon">🔵</span>
+              <span>수업 준비</span>
+            </div>
+            <span class="nav-item-count" id="count-prep">0</span>
+          </li>
+          <li class="nav-item" data-filter-type="category" data-filter-val="counsel">
+            <div class="nav-item-left">
+              <span class="nav-item-icon">🟡</span>
+              <span>학생 & 상담</span>
+            </div>
+            <span class="nav-item-count" id="count-counsel">0</span>
+          </li>
+          <li class="nav-item" data-filter-type="category" data-filter-val="admin">
+            <div class="nav-item-left">
+              <span class="nav-item-icon">🟢</span>
+              <span>행정 업무</span>
+            </div>
+            <span class="nav-item-count" id="count-admin">0</span>
+          </li>
+          <li class="nav-item" data-filter-type="category" data-filter-val="materials">
+            <div class="nav-item-left">
+              <span class="nav-item-icon">🟣</span>
+              <span>교재 & 자료</span>
+            </div>
+            <span class="nav-item-count" id="count-materials">0</span>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Navigation: Class Groups -->
+      <nav class="nav-group">
+        <div class="nav-group-title">
+          <span>학급 & 그룹</span>
+          <button class="add-class-btn" id="open-add-class-modal" title="새 학급 추가">+</button>
+        </div>
+        <ul class="nav-list" id="class-group-list">
+          <!-- Dynamically populated classes -->
+        </ul>
+      </nav>
+
+    </aside>
+
+    <!-- Center Content -->
+    <main class="main-content">
+      
+      <!-- Dashboard Header -->
+      <header class="dashboard-header">
+        <div class="header-top">
+          <div class="greeting-date">
+            <span id="current-date">2026년 5월 26일 화요일</span>
+          </div>
+        </div>
+        <h1 class="dashboard-title" id="class-title-header">전체 업무</h1>
+      </header>
+
+      <!-- Quotes Banner (Educational/Inspiring quotes for teachers) -->
+      <div class="quote-banner">
+        <div class="quote-icon">💡</div>
+        <div class="quote-content">
+          <span class="quote-text" id="quote-text">"교육은 양동이를 채우는 것이 아니라, 불을 지피는 것이다."</span>
+          <span class="quote-author" id="quote-author">- 윌리엄 버틀러 예이츠</span>
+        </div>
+      </div>
+
+      <!-- Quick Stats cards -->
+      <section class="stats-row" aria-label="오늘의 통계">
+        <div class="stat-card">
+          <div class="stat-icon-wrapper" style="background-color: var(--accent-light); color: var(--accent-color);">
+            📊
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-progress">0%</span>
+            <span class="stat-label">오늘 할 일 완료율</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon-wrapper" style="background-color: var(--color-grading-bg); color: var(--color-grading);">
+            🚨
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-urgent">0</span>
+            <span class="stat-label">D-Day 임박 (3일 내)</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrapper" style="background-color: var(--color-admin-bg); color: var(--color-admin);">
+            ✍️
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-pending">0</span>
+            <span class="stat-label">남은 일수</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Task board actions (Search, Sort) -->
+      <div class="board-controls">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" class="search-input" id="task-search-input" placeholder="업무 내용 검색...">
+        </div>
+        
+        <div class="sorting-wrapper">
+          <select class="sort-select" id="task-sort-select">
+            <option value="createdAt">등록순</option>
+            <option value="dueDate">마감일순</option>
+            <option value="priority">우선순위순</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Quick Add Task Form -->
+      <section class="quick-add-container" aria-label="새 업무 추가">
+        <form class="quick-add-form" id="add-task-form">
+          <div class="quick-add-row">
+            <input type="text" class="task-input" id="task-title-input" placeholder="새로운 업무를 입력하세요... (예: 3단원 형성평가 시험지 작성)" required>
+            <button type="submit" class="add-task-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              등록
+            </button>
+          </div>
+          
+          <div class="quick-add-options">
+            <!-- Category -->
+            <div class="option-select-wrapper">
+              <span class="option-label">업무 분류</span>
+              <select class="option-select" id="task-category-select" required>
+                <option value="grading">🔴 채점 & 평가</option>
+                <option value="prep" selected>🔵 수업 준비</option>
+                <option value="counsel">🟡 학생 & 상담</option>
+                <option value="admin">🟢 행정 업무</option>
+                <option value="materials">🟣 교재 & 자료</option>
+              </select>
+            </div>
+            
+            <!-- Class Group -->
+            <div class="option-select-wrapper">
+              <span class="option-label">담당 학급</span>
+              <select class="option-select" id="task-class-select">
+                <option value="general">일반 공통</option>
+                <!-- Dynamic options matching custom class list -->
+              </select>
+            </div>
+            
+            <!-- Priority -->
+            <div class="option-select-wrapper">
+              <span class="option-label">우선순위</span>
+              <select class="option-select" id="task-priority-select" required>
+                <option value="medium" selected>보통</option>
+                <option value="high">긴급 (상)</option>
+                <option value="low">낮음 (하)</option>
+              </select>
+            </div>
+            
+            <!-- Due Date -->
+            <div class="option-select-wrapper">
+              <span class="option-label">마감 기한</span>
+              <input type="date" class="option-input" id="task-duedate-input">
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tasks List Panel -->
+      <section class="tasks-container" id="tasks-list-panel">
+        <!-- Dynamically rendered to-do items -->
+      </section>
+
+    </main>
+
+    <!-- Right Sidebar: Widgets (Focus Timer, Quick Templates, Student log) -->
+    <aside class="widgets-panel" id="widgets-panel">
+      
+      <!-- Focus Timer Widget -->
+      <div class="widget-card">
+        <div class="widget-title-row">
+          <h2 class="widget-title">⏱️ 집중 타이머</h2>
+        </div>
+        
+        <div class="timer-modes">
+          <button class="timer-mode-btn active" id="timer-mode-work" data-duration="1500">집중 (25분)</button>
+          <button class="timer-mode-btn" id="timer-mode-short" data-duration="300">휴식 (5분)</button>
+          <button class="timer-mode-btn" id="timer-mode-long" data-duration="900">긴 휴식 (15분)</button>
+        </div>
+
+        <div class="timer-display-container">
+          <svg class="timer-svg" viewBox="0 0 100 100">
+            <circle class="timer-bg-circle" cx="50" cy="50" r="45"></circle>
+            <circle class="timer-progress-circle" id="timer-progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="timer-time" id="timer-time-display">25:00</div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="timer-btn timer-btn-primary" id="timer-start-btn">시작</button>
+          <button class="timer-btn timer-btn-secondary" id="timer-reset-btn">리셋</button>
+        </div>
+      </div>
+
+      <!-- Quick Templates Widget -->
+      <div class="widget-card">
+        <h2 class="widget-title">⚡ 빠른 업무 템플릿</h2>
+        <div class="templates-grid" id="templates-container">
+          
+          <button class="template-btn" data-template-id="lesson-plan">
+            <span class="template-icon" style="background-color: var(--color-prep-bg); color: var(--color-prep);">📝</span>
+            <div class="template-details">
+              <span class="template-title">주간 수업 계획안 작성</span>
+              <span class="template-desc">수업 준비 • 매주 반복 업무</span>
+            </div>
+          </button>
+
+          <button class="template-btn" data-template-id="grading-perf">
+            <span class="template-icon" style="background-color: var(--color-grading-bg); color: var(--color-grading);">📑</span>
+            <div class="template-details">
+              <span class="template-title">수행평가 채점 및 입력</span>
+              <span class="template-desc">채점/평가 • 생활기록부 연계</span>
+            </div>
+          </button>
+
+          <button class="template-btn" data-template-id="parents-call">
+            <span class="template-icon" style="background-color: var(--color-counsel-bg); color: var(--color-counsel);">📞</span>
+            <div class="template-details">
+              <span class="template-title">상담 희망 학부모 연락</span>
+              <span class="template-desc">학생/상담 • 방과후 상담 일정</span>
+            </div>
+          </button>
+
+          <button class="template-btn" data-template-id="admin-report">
+            <span class="template-icon" style="background-color: var(--color-admin-bg); color: var(--color-admin);">📂</span>
+            <div class="template-details">
+              <span class="template-title">품의서 작성 및 행정 결재</span>
+              <span class="template-desc">행정 업무 • 기안 및 예산 품의</span>
+            </div>
+          </button>
+
+          <button class="template-btn" data-template-id="materials-print">
+            <span class="template-icon" style="background-color: var(--color-materials-bg); color: var(--color-materials);">🖨️</span>
+            <div class="template-details">
+              <span class="template-title">다음 차시 학습지 인쇄</span>
+              <span class="template-desc">교재/자료 • 교무실 인쇄물 준비</span>
+            </div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Student Observation Log & Memo Widget -->
+      <div class="widget-card">
+        <h2 class="widget-title">✏️ 학생 관찰 및 상담 일지</h2>
+        <div class="student-log-container">
+          <form class="student-log-form" id="student-log-form">
+            <div class="student-log-inputs">
+              <input type="text" class="student-name-input" id="student-name" placeholder="이름" required>
+              <select class="student-class-select" id="student-class-select">
+                <option value="general">일반 공통</option>
+                <!-- Dynamically synchronized custom class list -->
+              </select>
+            </div>
+            <textarea class="student-memo-textarea" id="student-memo" placeholder="수업 중 특이사항 또는 상담 내용을 간략하게 기록하세요..." required></textarea>
+            <button type="submit" class="save-log-btn">기록 저장</button>
+          </form>
+
+          <!-- Search filter for logs -->
+          <input type="text" class="option-input" id="search-logs-input" placeholder="학생 이름으로 검색..." style="margin-top: 0.25rem;">
+
+          <div class="student-log-list" id="student-log-list">
+            <!-- Dynamically populated student logs -->
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- Dialog / Modal: Add Class Group -->
+  <div class="modal-overlay" id="add-class-modal">
+    <div class="modal-content">
+      <h3 class="modal-title">새 학급/그룹 추가</h3>
+      <input type="text" class="modal-input" id="new-class-name-input" placeholder="예: 3학년 2반, 방과후 수학, 과학부" required>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-cancel" id="close-add-class-modal">취소</button>
+        <button class="modal-btn modal-btn-confirm" id="confirm-add-class-btn">추가</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
